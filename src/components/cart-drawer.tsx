@@ -4,6 +4,7 @@ import Image from "next/image";
 import { Minus, Plus, Trash, WhatsappLogo, X } from "@phosphor-icons/react";
 import { formatPrice } from "@/lib/format";
 import { useCart } from "./cart-provider";
+import { getWhatsAppHref } from "@/lib/contact-phone";
 
 export function CartDrawer({ whatsapp }: { whatsapp: string }) {
   const { items, total, isOpen, setIsOpen, updateItem } = useCart();
@@ -16,6 +17,7 @@ export function CartDrawer({ whatsapp }: { whatsapp: string }) {
     `Total productos: ${formatPrice(total)}`,
     "¿Me ayudan a coordinar el despacho?",
   ].join("\n");
+  const whatsappHref = getWhatsAppHref(whatsapp, orderMessage);
 
   return <>
     <button className={`drawer-overlay ${isOpen ? "visible" : ""}`} aria-label="Cerrar carrito" onClick={() => setIsOpen(false)} />
@@ -34,7 +36,7 @@ export function CartDrawer({ whatsapp }: { whatsapp: string }) {
         <div className="cart-total"><span>Total productos</span><strong>{formatPrice(total)}</strong></div>
         <p>El despacho se coordina después de tu compra.</p>
         <a className="mercadopago-button" href="/checkout" onClick={() => setIsOpen(false)}>Continuar al pago</a>
-        <a className="whatsapp-button" href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(orderMessage)}`} target="_blank" rel="noreferrer"><WhatsappLogo weight="fill" /> Pedir por WhatsApp</a>
+        {whatsappHref ? <a className="whatsapp-button" href={whatsappHref} target="_blank" rel="noreferrer"><WhatsappLogo weight="fill" /> Pedir por WhatsApp</a> : null}
       </div> : null}
     </aside>
   </>;

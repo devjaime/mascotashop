@@ -8,6 +8,7 @@ Ecommerce de accesorios para mascotas construido con Next.js, TypeScript y Check
 - Filtro por categoría y búsqueda por nombre.
 - Carrito persistente en `localStorage`, con límite por stock.
 - Pedido por WhatsApp con resumen y total precargados.
+- Teléfono de contacto compartido para WhatsApp y llamadas, configurable en `/admin/configuracion`; enlaces no aparecen si falta un número válido.
 - Mercado Pago Checkout Pro en CLP mediante una ruta segura del servidor.
 - Retornos para pagos aprobados, pendientes y fallidos.
 - Diseño responsive y optimización de imágenes de Next.js.
@@ -37,7 +38,7 @@ Completa estas variables en `.env.local` y en Vercel (Project Settings → Envir
 | --- | --- |
 | `NEXT_PUBLIC_SITE_URL` | Dominio público del sitio, por ejemplo `https://mascotashop.vercel.app` |
 | `NEXT_PUBLIC_INSTAGRAM_USERNAME` | Usuario de Instagram, sin `@` |
-| `NEXT_PUBLIC_WHATSAPP_NUMBER` | Número con código de país, sólo dígitos, por ejemplo `56912345678` |
+| `NEXT_PUBLIC_WHATSAPP_NUMBER` | Variable heredada; el teléfono publicado se administra desde `/admin/configuracion` y no tiene un número de respaldo visible. |
 | `MERCADOPAGO_ACCESS_TOKEN` | Access Token privado de la aplicación de Mercado Pago |
 | `NEXT_PUBLIC_SUPABASE_URL` | URL del proyecto Supabase |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Clave pública `anon` del proyecto Supabase |

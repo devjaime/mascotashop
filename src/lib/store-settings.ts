@@ -7,7 +7,7 @@ export type StoreSettings = {
   free_shipping_threshold: number | null; pickup_enabled: boolean; pickup_instructions: string; shipping_notice: string;
 };
 
-const fallback: StoreSettings = { contact_email: "", whatsapp: "56912345678", instagram: "tu_usuario", facebook: "", tiktok: "", shipping_mode: "coordinate", flat_shipping_rate: 0, free_shipping_threshold: null, pickup_enabled: false, pickup_instructions: "", shipping_notice: "Despachos a todo Chile" };
+const fallback: StoreSettings = { contact_email: "", whatsapp: "", instagram: "tu_usuario", facebook: "", tiktok: "", shipping_mode: "coordinate", flat_shipping_rate: 0, free_shipping_threshold: null, pickup_enabled: false, pickup_instructions: "", shipping_notice: "Despachos a todo Chile" };
 
 export const getStoreSettings = cache(async (): Promise<StoreSettings> => {
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL) return fallback;
