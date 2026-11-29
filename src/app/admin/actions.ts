@@ -6,6 +6,8 @@ import { products as initialProducts, type Category } from "@/data/products";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { parseBankTransferSettings } from "@/lib/bank-transfer";
+import { assertUpdatedSingleton, parseStoreSettingsInput } from "@/lib/store-settings-input";
 
 const categories: Category[] = ["Perros", "Gatos", "Pequeñas mascotas", "Higiene"];
 
@@ -109,22 +111,67 @@ export async function importInitialCatalog() {
   revalidatePath("/admin");
 }
 
-export async function updateStoreSettings(formData: FormData) {
-  const supabase = await requireAdmin();
-  const rate = Number(formData.get("flat_shipping_rate") || 0);
-  const thresholdValue = String(formData.get("free_shipping_threshold") || "");
-  const mode = String(formData.get("shipping_mode"));
-  if (!["coordinate", "flat_rate", "shipit"].includes(mode) || !Number.isInteger(rate) || rate < 0) throw new Error("Configuración de envío inválida.");
-  const { error } = await supabase.from("store_settings").update({ contact_email:String(formData.get("contact_email")||"").trim(), whatsapp:String(formData.get("whatsapp")||"").replace(/\D/g,""), instagram:String(formData.get("instagram")||"").replace(/^@/,""), facebook:String(formData.get("facebook")||"").trim(), tiktok:String(formData.get("tiktok")||"").replace(/^@/,""), shipping_mode:mode, flat_shipping_rate:rate, free_shipping_threshold:thresholdValue?Number(thresholdValue):null, pickup_enabled:formData.get("pickup_enabled")==="on", pickup_instructions:String(formData.get("pickup_instructions")||"").trim(), shipping_notice:String(formData.get("shipping_notice")||"").trim() }).eq("id",true);
-  if(error) throw new Error(error.message); revalidatePath("/","layout"); revalidatePath("/admin/configuracion");
+export async function updateStoreSettings(formData: FormData): Promise<{ ok: boolean; message: string }> {
+  try {
+    const supabase = await requireAdmin();
+    const values = parseStoreSettingsInput(Object.fromEntries(formData.entries()));
+    const { data, error } = await supabase.from("store_settings").update(values).eq("id", true).select("id").maybeSingle();
+    assertUpdatedSingleton({ id: data?.id, error });
+    revalidatePath("/", "layout");
+    revalidatePath("/admin/configuracion");
+    revalidatePath("/checkout");
+    return { ok: true, message: "Contacto, envío y retiro guardados." };
+  } catch (error) {
+    return { ok: false, message: error instanceof Error ? error.message : "No se pudo guardar la configuración." };
+  }
+}
+
+export async function updateBankTransferSettings(formData: FormData): Promise<{ ok: boolean; message: string }> {
+  try {
+    await requireAdmin();
+    const bankTransfer = parseBankTransferSettings({
+    enabled: formData.get("bank_transfer_enabled"), bank_name: formData.get("bank_name"),
+    account_type: formData.get("account_type"), account_number: formData.get("account_number"),
+    rut: formData.get("rut"), email: formData.get("bank_email"), account_holder: formData.get("account_holder"),
+    shipping_instructions: formData.get("bank_shipping_instructions"),
+  });
+    const { data, error } = await createAdminClient().from("bank_transfer_settings").update(bankTransfer).eq("id", true).select("id").maybeSingle();
+    assertUpdatedSingleton({ id: data?.id, error });
+    revalidatePath("/admin/configuracion");
+    revalidatePath("/checkout");
+    return { ok: true, message: "Transferencia bancaria guardada." };
+  } catch (error) {
+    return { ok: false, message: error instanceof Error ? error.message : "No se pudo guardar la transferencia." };
+  }
 }
 
 export async function updateOrder(formData: FormData) {
   const supabase = await requireAdmin(); const id=String(formData.get("id")); const status=String(formData.get("status"));
   const allowed=["paid","preparing","shipped","delivered","cancelled"]; if(!allowed.includes(status)) throw new Error("Estado inválido.");
+  const { data: currentOrder, error: readError } = await supabase.from("orders").select("payment_method,payment_status").eq("id", id).maybeSingle();
+  if (readError || !currentOrder) throw new Error("No pudimos validar el estado del pedido.");
+  if (currentOrder.payment_method === "bank_transfer" && currentOrder.payment_status !== "approved" && status !== "cancelled") {
+    throw new Error("Confirma primero el pago por transferencia antes de preparar o despachar el pedido.");
+  }
   const fulfillment_status=status==="paid"?"unfulfilled":status==="cancelled"?"cancelled":status;
   const {error}=await supabase.from("orders").update({status,fulfillment_status,tracking_code:String(formData.get("tracking_code")||"").trim(),tracking_url:String(formData.get("tracking_url")||"").trim()}).eq("id",id);
   if(error) throw new Error(error.message); revalidatePath("/admin/pedidos");
+}
+
+export async function confirmBankTransferPayment(formData: FormData) {
+  const { admin } = await requireAdminService();
+  const id = String(formData.get("id") ?? "");
+  if (!id) throw new Error("Pedido inválido.");
+  const { data: order, error: orderError } = await admin.from("orders").select("shipping_method").eq("id", id).maybeSingle();
+  if (orderError || !order) throw new Error("No pudimos validar el despacho del pedido.");
+  const shippingValue = String(formData.get("shipping_cost") ?? "").trim();
+  const shippingCost = order.shipping_method === "coordinate" ? Number(shippingValue) : null;
+  if (order.shipping_method === "coordinate" && (!shippingValue || !Number.isInteger(shippingCost) || shippingCost! < 0)) {
+    throw new Error("Indica el costo acordado del despacho; usa 0 si corresponde a retiro.");
+  }
+  const { error } = await admin.rpc("confirm_bank_transfer_payment", { p_order_id: id, p_shipping_cost: shippingCost });
+  if (error) throw new Error(`No se pudo confirmar el pago: ${error.message}`);
+  revalidatePath("/admin/pedidos");
 }
 
 function parseAdminPassword(value: string) {

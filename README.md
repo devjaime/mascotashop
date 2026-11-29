@@ -70,20 +70,24 @@ values ('UUID_DEL_USUARIO');
 
 La migración activa Row Level Security: visitantes sólo pueden leer productos activos y únicamente los UUID registrados en `admin_users` pueden modificar catálogo o imágenes. Dar de baja es reversible y conserva la información del producto.
 
-## Mercado Pago Chile
+## Mercado Pago Chile (operadores y administradores)
 
-1. Crea una aplicación en **Mercado Pago → Tus integraciones**.
-2. Copia primero el Access Token de prueba a `MERCADOPAGO_ACCESS_TOKEN`.
-3. Ejecuta una compra de prueba con las cuentas de prueba de Mercado Pago.
-4. En **Webhooks**, configura el evento de pagos para la futura URL `https://TU-DOMINIO/api/mercadopago/webhook` cuando se incorpore persistencia de órdenes.
-5. Tras validar el flujo, reemplaza la credencial de prueba por la productiva en el ambiente Production de Vercel.
+La misma lista está disponible solo para usuarios autenticados en `/admin/configuracion`. **No se activa con un botón del panel:** el responsable técnico debe completar y verificar estos pasos.
+
+1. En **Mercado Pago → Tus integraciones**, crea o selecciona una aplicación de Checkout Pro. Obtén credenciales de prueba y compártelas por un canal seguro; nunca las pegues en el repositorio ni en el panel.
+2. En Vercel → Project Settings → Environment Variables, configura `MERCADOPAGO_ACCESS_TOKEN` y `MERCADOPAGO_WEBHOOK_SECRET` solo en el servidor y en el ambiente correspondiente. No uses el prefijo `NEXT_PUBLIC_` para secretos. Mantén prueba y producción separadas.
+3. Despliega y verifica el dominio HTTPS canónico. Configura `NEXT_PUBLIC_SITE_URL` con ese dominio real, sin barra final. En **Webhooks** de la aplicación, suscribe notificaciones de pagos a `https://DOMINIO-REAL/api/mercadopago/webhook`; reemplaza el ejemplo por el dominio verificado. No uses una URL temporal.
+4. En modo de prueba, realiza compras con cuentas de prueba y verifica los resultados aprobado, pendiente y fallido, el pedido registrado y la notificación firmada. La ruta de webhook rechaza la confirmación si falta el secreto o la firma válida; no consideres suficiente la pantalla de retorno del comprador.
+5. Solo tras completar las pruebas, instala las credenciales productivas en el ambiente **Production** de Vercel y realiza una compra controlada. Si hay una discrepancia, deja producción sin activar hasta resolverla.
+
+Documentación oficial: [Checkout Pro y preferencias](https://www.mercadopago.cl/developers/es/docs/checkout-pro-preferences/overview) y [notificaciones de pago](https://www.mercadopago.cl/developers/es/docs/checkout-pro-preferences/payment-notifications).
 
 La API del checkout recibe sólo IDs y cantidades. Los nombres, precios y stock se vuelven a resolver en el servidor antes de crear cada preferencia, evitando confiar en valores manipulables desde el navegador.
 
 ## Despliegue en Vercel
 
 1. Importa `devjaime/mascotashop` en Vercel.
-2. Agrega las cuatro variables anteriores para Preview y Production.
+2. Agrega las variables necesarias de la tabla anterior, separando credenciales de prueba y producción.
 3. Despliega y actualiza `NEXT_PUBLIC_SITE_URL` con el dominio definitivo.
 4. Prueba Instagram, WhatsApp y una compra completa en Mercado Pago antes de activar credenciales productivas.
 
