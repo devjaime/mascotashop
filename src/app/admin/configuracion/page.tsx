@@ -1,4 +1,29 @@
-import { updateStoreSettings } from "../actions";
 import { AdminNav } from "@/components/admin/admin-nav";
+import { SettingsForms } from "@/components/admin/settings-forms";
 import { requireAdminUser } from "@/lib/admin";
-export default async function SettingsPage(){const {supabase}=await requireAdminUser();const {data:s}=await supabase.from("store_settings").select("*").eq("id",true).single();return <main className="admin-shell"><AdminNav active="settings"/><section className="admin-content"><header><div><span className="eyebrow">Configuración</span><h1>Tienda y envíos</h1><p>Actualiza los canales comerciales y la forma de despacho.</p></div></header><form action={updateStoreSettings} className="product-form settings-form"><h2>Contacto y redes</h2><div className="form-grid"><label>Correo público<input name="contact_email" type="email" defaultValue={s?.contact_email}/></label><label>Teléfono de contacto (WhatsApp)<input name="whatsapp" type="tel" inputMode="tel" autoComplete="tel" placeholder="+56 9 1234 5678" defaultValue={s?.whatsapp}/><small>Se usa para las consultas por teléfono y WhatsApp. Incluye el código de país.</small></label><label>Instagram<input name="instagram" defaultValue={s?.instagram}/></label><label>Facebook URL<input name="facebook" type="url" defaultValue={s?.facebook}/></label><label>TikTok<input name="tiktok" defaultValue={s?.tiktok}/></label></div><h2>Despachos</h2><div className="form-grid"><label>Modalidad<select name="shipping_mode" defaultValue={s?.shipping_mode}><option value="coordinate">Coordinar después</option><option value="flat_rate">Tarifa fija</option><option value="shipit">Shipit (requiere credenciales)</option></select></label><label>Tarifa fija CLP<input name="flat_shipping_rate" type="number" min="0" defaultValue={s?.flat_shipping_rate}/></label><label>Envío gratis desde CLP<input name="free_shipping_threshold" type="number" min="0" defaultValue={s?.free_shipping_threshold??""}/></label><label>Aviso visible<input name="shipping_notice" defaultValue={s?.shipping_notice}/></label><label className="full-field">Instrucciones de retiro<textarea name="pickup_instructions" defaultValue={s?.pickup_instructions}/></label></div><div className="form-checks"><label><input name="pickup_enabled" type="checkbox" defaultChecked={s?.pickup_enabled}/> Permitir retiro</label></div><div className="form-actions"><button>Guardar configuración</button></div></form></section></main>}
+import { createAdminClient } from "@/lib/supabase/admin";
+
+export default async function SettingsPage() {
+  const { supabase } = await requireAdminUser();
+  const [{ data: settings }, { data: bankTransfer }] = await Promise.all([
+    supabase.from("store_settings").select("*").eq("id", true).single(),
+    createAdminClient().from("bank_transfer_settings").select("enabled,bank_name,account_type,account_number,rut,email,account_holder,shipping_instructions").eq("id", true).single(),
+  ]);
+
+  return <main className="admin-shell"><AdminNav active="settings"/><section className="admin-content">
+    <header><div><span className="eyebrow">Configuración</span><h1>Tienda y envíos</h1><p>Actualiza los canales comerciales y la forma de despacho.</p></div></header>
+    <SettingsForms settings={settings} bankTransfer={bankTransfer}/>
+    <section className="product-form settings-form" aria-labelledby="mp-setup-heading">
+      <h2 id="mp-setup-heading">Activar Mercado Pago Chile</h2>
+      <p>Esta guía es para administradores. Completarla no activa el cobro automáticamente: el equipo técnico debe configurar y verificar la integración.</p>
+      <ol>
+        <li>En <strong>Mercado Pago → Tus integraciones</strong>, crea o selecciona tu aplicación de Checkout Pro y entrega las credenciales de prueba al responsable técnico por un canal seguro.</li>
+        <li>En Vercel, configura <code>MERCADOPAGO_ACCESS_TOKEN</code> y <code>MERCADOPAGO_WEBHOOK_SECRET</code> como variables privadas del servidor. Nunca uses <code>NEXT_PUBLIC_</code> ni pegues secretos en este panel o en el repositorio.</li>
+        <li>Publica y verifica el dominio HTTPS definitivo. En Webhooks de la aplicación configura notificaciones de pagos hacia <code>https://TU-DOMINIO/api/mercadopago/webhook</code> usando el dominio real, no el texto de ejemplo.</li>
+        <li>Prueba con credenciales y cuentas de prueba: pago aprobado, pendiente y fallido; verifica que solo las notificaciones con firma válida puedan confirmar pedidos.</li>
+        <li>Solo después de verificar todo, configura las credenciales productivas en el ambiente Production de Vercel y repite una compra controlada.</li>
+      </ol>
+      <p>Si falta la firma de Webhooks o el dominio no es el definitivo, no actives pagos productivos. Consulta la <a href="https://www.mercadopago.cl/developers/es/docs/checkout-pro-preferences/overview" target="_blank" rel="noreferrer">guía oficial de Checkout Pro</a> y la <a href="https://www.mercadopago.cl/developers/es/docs/checkout-pro-preferences/payment-notifications" target="_blank" rel="noreferrer">guía oficial de notificaciones</a>.</p>
+    </section>
+  </section></main>;
+}
