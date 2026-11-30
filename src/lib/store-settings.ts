@@ -27,7 +27,7 @@ export const getStoreSettings = cache(async (): Promise<StoreSettings> => {
   const { data, error } = await supabase.from("store_settings").select("contact_email,whatsapp,instagram,facebook,tiktok,shipping_mode,flat_shipping_rate,free_shipping_threshold,pickup_enabled,pickup_instructions,shipping_notice").eq("id", true).maybeSingle();
   if (error || !data) return fallback;
   const bankTransferEnabled = await getBankTransferAvailability();
-  return { ...fallback, ...data, bank_transfer_available: bankTransferEnabled && ["flat_rate", "coordinate"].includes(data.shipping_mode), whatsapp: data.whatsapp || fallback.whatsapp, instagram: data.instagram || fallback.instagram } as StoreSettings;
+  return { ...fallback, ...data, bank_transfer_available: bankTransferEnabled && ["flat_rate", "coordinate", "shipit"].includes(data.shipping_mode), whatsapp: data.whatsapp || fallback.whatsapp, instagram: data.instagram || fallback.instagram } as StoreSettings;
 });
 
 export function shippingCost(settings: StoreSettings, subtotal: number) {

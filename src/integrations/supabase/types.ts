@@ -106,6 +106,8 @@ export type Database = {
           customer_name: string
           customer_notes: string
           customer_phone: string
+          fulfillment_instructions: string | null
+          fulfillment_method: string | null
           fulfillment_status: string
           id: string
           mp_payment_id: string | null
@@ -130,6 +132,8 @@ export type Database = {
           customer_name: string
           customer_notes?: string
           customer_phone: string
+          fulfillment_instructions?: string | null
+          fulfillment_method?: string | null
           fulfillment_status?: string
           id?: string
           mp_payment_id?: string | null
@@ -154,6 +158,8 @@ export type Database = {
           customer_name?: string
           customer_notes?: string
           customer_phone?: string
+          fulfillment_instructions?: string | null
+          fulfillment_method?: string | null
           fulfillment_status?: string
           id?: string
           mp_payment_id?: string | null
@@ -272,6 +278,24 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      create_checkout_order: {
+        Args: {
+          p_customer: Json
+          p_fulfillment_method: string
+          p_items: Json
+          p_payment_method: string
+        }
+        Returns: {
+          fulfillment_instructions: string | null
+          fulfillment_method: string
+          order_id: string
+          order_number: number
+          shipping_cost: number
+          shipping_method: string
+          subtotal: number
+          total: number
+        }[]
+      }
       confirm_order_payment: {
         Args: { p_order_id: string; p_payment_id: string }
         Returns: boolean
