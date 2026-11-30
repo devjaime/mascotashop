@@ -5,17 +5,19 @@ import { Catalog } from "@/components/catalog";
 import { getProducts } from "@/lib/products";
 import { getStoreSettings } from "@/lib/store-settings";
 import { formatContactPhone, getWhatsAppHref } from "@/lib/contact-phone";
+import { getSeasonalTheme } from "@/lib/seasonal-theme";
 
 export default async function Home() {
   const [products, settings] = await Promise.all([getProducts(), getStoreSettings()]);
   const whatsappHref = getWhatsAppHref(settings.whatsapp);
+  const christmas = getSeasonalTheme() === "christmas";
   const contactPhone = formatContactPhone(settings.whatsapp);
   return <main>
     <section className="hero section-shell"><span className="hero-paw paw-one">🐾</span><span className="hero-paw paw-two">🐾</span>
-      <div className="hero-copy"><span className="eyebrow">Todo para su mundo</span><h1>Más juego.<br/><em>Más cariño.</em></h1><p>Accesorios escogidos para acompañar sus paseos, sus siestas y cada pequeña aventura.</p><Link href="#catalogo" className="primary-link">Ver productos <ArrowRight /></Link>
+      <div className="hero-copy">{christmas ? <span className="holiday-badge">🎁 Especial de Navidad</span> : null}<span className="eyebrow">{christmas ? "Regalos para su Navidad" : "Todo para su mundo"}</span><h1>Más juego.<br/><em>Más cariño.</em></h1><p>Accesorios escogidos para acompañar sus paseos, sus siestas y cada pequeña aventura.</p><Link href="#catalogo" className="primary-link">Ver productos <ArrowRight /></Link>
         <div className="hero-proof"><span><Heart weight="fill" /> Selección con cariño</span><span><ShieldCheck weight="fill" /> Pago protegido</span></div>
       </div>
-      <div className="hero-visual"><div className="hero-blob"/><Image src="/products/mochilas-capsula/1.jpg" alt="Mochila cápsula para transportar mascotas" fill priority loading="eager" sizes="(max-width: 800px) 100vw, 50vw" /><div className="floating-note"><span>🐾</span><div><strong>Productos útiles</strong><small>para días más felices</small></div></div></div>
+      <div className="hero-visual"><div className="hero-blob"/><Image src="/products/mochilas-capsula/1.jpg" alt="Mochila cápsula para transportar mascotas" fill priority loading="eager" sizes="(max-width: 800px) 100vw, 50vw" />{christmas ? <div className="floating-note"><span>🎄</span><div><strong>Regalos con cariño</strong><small>para compartir en familia</small></div></div> : <div className="floating-note"><span>🐾</span><div><strong>Productos útiles</strong><small>para días más felices</small></div></div>}</div>
     </section>
     <section className="benefits"><div><Truck /><span><strong>Despacho coordinado</strong><small>Te contactamos después de comprar</small></span></div><div><WhatsappLogo /><span><strong>Atención cercana</strong><small>Resolvemos tus dudas por WhatsApp</small></span></div><div><ShieldCheck /><span><strong>Compra protegida</strong><small>Pago seguro con Mercado Pago</small></span></div></section>
     <Catalog products={products} />

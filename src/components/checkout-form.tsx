@@ -85,7 +85,7 @@ export function CheckoutForm({ settings }: { settings: StoreSettings }) {
       {error ? <p className="checkout-error">{error}</p> : null}
       {paymentMethod === "mercadopago" && !mercadoPagoAvailable ? <p className="checkout-error" role="status">El despacho requiere cotización. Coordina el total con la tienda antes de pagar.</p> : null}
       <button disabled={loading || (paymentMethod === "mercadopago" && !mercadoPagoAvailable)}>
-        <LockKey />
+        {loading ? <span className="spinner" aria-hidden="true" /> : <LockKey />}
         {loading ? "Procesando…" : paymentMethod === "bank_transfer" ? "Crear pedido por transferencia" : "Pagar con Mercado Pago"}
       </button>
       {whatsappHref ? <a className="whatsapp-button" href={whatsappHref} target="_blank" rel="noreferrer">{fulfillmentMethod === "pickup" ? "Coordinar horario de retiro por WhatsApp" : "Coordinar despacho por WhatsApp"}</a> : null}

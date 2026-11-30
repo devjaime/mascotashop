@@ -1,0 +1,134 @@
+/* Seasonal Christmas theme. Active only when <body> has .theme-christmas. */
+.theme-christmas {
+  --holiday-red: #c8403a;
+  --holiday-green: #2f6b4b;
+  --holiday-gold: #e9b949;
+}
+
+/* ---------- Snowfall ---------- */
+.snowfall {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  overflow: hidden;
+  pointer-events: none;
+}
+.snowfall span {
+  position: absolute;
+  top: -20px;
+  left: var(--x);
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: #fff;
+  opacity: var(--opacity);
+  box-shadow: 0 0 6px rgba(255, 255, 255, .9), 0 0 1px rgba(120, 140, 130, .6);
+  animation: snow-fall var(--duration) linear var(--delay) infinite;
+}
+@keyframes snow-fall {
+  to { transform: translate3d(var(--drift), 105vh, 0) rotate(240deg); }
+}
+body:has(.admin-shell) .snowfall,
+body:has(.admin-login) .snowfall,
+body:has(.admin-editor) .snowfall,
+body:has(.checkout-page) .snowfall { display: none; }
+
+/* ---------- Announcement with a garland of lights ---------- */
+.theme-christmas .announcement {
+  position: relative;
+  background: linear-gradient(90deg, var(--holiday-red), #a93330 50%, var(--holiday-red));
+  padding-bottom: 14px;
+}
+.theme-christmas .announcement::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 3px;
+  height: 7px;
+  background:
+    radial-gradient(circle, #f6d365 0 2.5px, transparent 3px) 0 0 / 56px 7px,
+    radial-gradient(circle, #8fe3a8 0 2.5px, transparent 3px) 14px 0 / 56px 7px,
+    radial-gradient(circle, #fff 0 2.5px, transparent 3px) 28px 0 / 56px 7px,
+    radial-gradient(circle, #ff9a8b 0 2.5px, transparent 3px) 42px 0 / 56px 7px;
+  animation: lights-twinkle 1.6s steps(2, jump-none) infinite;
+}
+@keyframes lights-twinkle { 50% { opacity: .45; filter: saturate(1.6); } }
+
+/* ---------- Santa hat on the brand mark ---------- */
+.theme-christmas .brand-mark { position: relative; }
+.theme-christmas .brand-mark::before {
+  content: "";
+  position: absolute;
+  top: -12px;
+  right: -7px;
+  width: 26px;
+  height: 20px;
+  background: var(--holiday-red);
+  clip-path: polygon(10% 100%, 90% 100%, 70% 10%, 50% 0);
+  transform: rotate(24deg);
+  z-index: 1;
+}
+.theme-christmas .brand-mark::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  right: -5px;
+  width: 26px;
+  height: 7px;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 13px -13px 0 -1px #fff;
+  transform: rotate(24deg);
+  z-index: 2;
+}
+
+/* ---------- Hero ---------- */
+.holiday-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  margin-bottom: 14px;
+  padding: 7px 14px;
+  border-radius: 99px;
+  background: #fbe9e6;
+  color: var(--holiday-red);
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: .04em;
+  box-shadow: inset 0 0 0 1px rgba(200, 64, 58, .2);
+}
+.theme-christmas .hero-copy { display: flex; flex-direction: column; align-items: flex-start; }
+.theme-christmas .eyebrow { color: var(--holiday-red); }
+.theme-christmas .hero h1 em { color: var(--holiday-green); }
+.theme-christmas .hero-blob {
+  background:
+    radial-gradient(circle at 20% 25%, rgba(255, 255, 255, .55) 0 3px, transparent 4px),
+    radial-gradient(circle at 75% 15%, rgba(255, 255, 255, .55) 0 2px, transparent 3px),
+    radial-gradient(circle at 85% 70%, rgba(255, 255, 255, .55) 0 3px, transparent 4px),
+    radial-gradient(circle at 30% 80%, rgba(255, 255, 255, .5) 0 2px, transparent 3px),
+    linear-gradient(140deg, #e8b44a, var(--holiday-gold));
+}
+.theme-christmas .primary-link { background: var(--holiday-green); }
+.theme-christmas .primary-link:hover { box-shadow: 0 10px 25px rgba(47, 107, 75, .3); }
+
+/* ---------- Catalog accents ---------- */
+.theme-christmas .category-tabs button.active { background: var(--holiday-red); border-color: var(--holiday-red); box-shadow: 0 6px 16px rgba(200, 64, 58, .25); }
+.theme-christmas .category-tabs button:hover:not(.active) { border-color: var(--holiday-red); color: var(--holiday-red); }
+.theme-christmas .stock-badge.low { background: var(--holiday-red); }
+.theme-christmas .cart-trigger .cart-count { background: var(--holiday-red); }
+.theme-christmas .add-button:hover:not(:disabled) { background: #f6d9a0; }
+.theme-christmas .site-header nav > a:not([aria-label])::after { background: var(--holiday-red); }
+
+/* ---------- Instagram band and footer ---------- */
+.theme-christmas .instagram { background: linear-gradient(120deg, var(--holiday-red), #b2352f); }
+.theme-christmas .instagram > a:hover { color: var(--holiday-red); }
+.theme-christmas footer { background: #1f3a2c; }
+
+@media (prefers-reduced-motion: reduce) {
+  .snowfall { display: none; }
+}
+@media (max-width: 600px) {
+  .snowfall span:nth-child(n + 15) { display: none; }
+}
