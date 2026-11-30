@@ -150,8 +150,8 @@ export async function updateOrder(formData: FormData) {
   const allowed=["paid","preparing","shipped","delivered","cancelled"]; if(!allowed.includes(status)) throw new Error("Estado inválido.");
   const { data: currentOrder, error: readError } = await supabase.from("orders").select("payment_method,payment_status").eq("id", id).maybeSingle();
   if (readError || !currentOrder) throw new Error("No pudimos validar el estado del pedido.");
-  if (currentOrder.payment_method === "bank_transfer" && currentOrder.payment_status !== "approved" && status !== "cancelled") {
-    throw new Error("Confirma primero el pago por transferencia antes de preparar o despachar el pedido.");
+  if (currentOrder.payment_status !== "approved" && status !== "cancelled") {
+    throw new Error("Confirma primero el pago antes de preparar o despachar el pedido.");
   }
   const fulfillment_status=status==="paid"?"unfulfilled":status==="cancelled"?"cancelled":status;
   const {error}=await supabase.from("orders").update({status,fulfillment_status,tracking_code:String(formData.get("tracking_code")||"").trim(),tracking_url:String(formData.get("tracking_url")||"").trim()}).eq("id",id);
