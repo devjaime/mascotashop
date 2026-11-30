@@ -18,17 +18,21 @@ export async function POST(request: Request) {
     const orderId = payment.external_reference;
     if (!orderId) return NextResponse.json({ ok: true });
     const admin = createAdminClient();
-    const { data: order } = await admin.from("orders").select("id,total,payment_method").eq("id", orderId).maybeSingle();
-    if (!order) return NextResponse.json({ ok: true });
-    if (order.payment_method !== "mercadopago") return NextResponse.json({ ok: true });
-    if (Number(payment.transaction_amount) !== order.total) return NextResponse.json({ error: "Pedido inválido" }, { status: 400 });
-    if (payment.status === "approved") {
-      const { error: confirmationError } = await admin.rpc("confirm_order_payment", { p_order_id: order.id, p_payment_id: String(payment.id) });
-      if (confirmationError) return NextResponse.json({ error: "No se pudo confirmar el pago." }, { status: 500 });
+    const { data: order, error: orderLookupError } = await admin.from("orders").select("id,total,payment_method").eq("id", orderId).maybeSingle();
+    if (orderLookupError) return NextResponse.json({ error: "No se pudo validar el pedido." }, { status: 500 });
+    if (!order || order.payment_method !== "mercadopago") return NextResponse.json({ ok: true });
+    const providerStatus = payment.status ?? "";
+    if (!["approved", "pending", "in_process", "rejected", "cancelled", "refunded", "charged_back"].includes(providerStatus)) return NextResponse.json({ ok: true });
+    const transactionAmount = Number(payment.transaction_amount);
+    if (!Number.isFinite(transactionAmount) || transactionAmount !== order.total) {
+      return NextResponse.json({ error: "Pedido inválido" }, { status: 400 });
     }
-    else if (["rejected", "cancelled", "refunded"].includes(payment.status ?? "")) {
-      await admin.from("orders").update({ payment_status: payment.status, status: payment.status === "rejected" ? "payment_failed" : "cancelled", mp_payment_id: String(payment.id) }).eq("id", order.id);
-    }
+    const { error: eventError } = await admin.rpc("process_mercadopago_payment", {
+      p_order_id: order.id,
+      p_payment_id: String(payment.id),
+      p_provider_status: providerStatus,
+    });
+    if (eventError) return NextResponse.json({ error: "No se pudo registrar el estado del pago." }, { status: 500 });
     return NextResponse.json({ ok: true });
   } catch (error) {
     if (error instanceof InvalidWebhookSignatureError) return NextResponse.json({ error: "Firma inválida" }, { status: 401 });
