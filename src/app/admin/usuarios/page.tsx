@@ -1,5 +1,6 @@
 import { Trash } from "@phosphor-icons/react/dist/ssr";
 import { AdminNav } from "@/components/admin/admin-nav";
+import { SubmitButton } from "@/components/admin/submit-button";
 import { requireAdminUser } from "@/lib/admin";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createAdminUser, deleteAdminUser, updateAdminPassword } from "../actions";
@@ -26,7 +27,7 @@ export default async function UsersPage() {
           <label>Correo<input name="email" type="email" autoComplete="off" required /></label>
           <label>Contraseña<input name="password" type="password" minLength={8} autoComplete="new-password" required /></label>
         </div>
-        <div className="form-actions"><button>Crear usuario</button></div>
+        <div className="form-actions"><SubmitButton pendingLabel="Creando…">Crear usuario</SubmitButton></div>
       </form>
       <div className="admin-table-wrap">
         <table className="admin-table">
@@ -34,8 +35,8 @@ export default async function UsersPage() {
           <tbody>{users.map((item) => <tr key={item.user_id}>
             <td><strong>{item.email}</strong>{item.current ? <small> Sesión actual</small> : null}</td>
             <td>{new Date(item.created_at).toLocaleDateString("es-CL")}</td>
-            <td><form action={updateAdminPassword} className="stock-form"><input type="hidden" name="id" value={item.user_id} /><input name="password" type="password" minLength={8} placeholder="Nueva contraseña" autoComplete="new-password" required /><button>Guardar</button></form></td>
-            <td>{item.current ? null : <form action={deleteAdminUser}><input type="hidden" name="id" value={item.user_id} /><button className="danger-action" aria-label={`Eliminar ${item.email}`}><Trash /></button></form>}</td>
+            <td><form action={updateAdminPassword} className="stock-form"><input type="hidden" name="id" value={item.user_id} /><input name="password" type="password" minLength={8} placeholder="Nueva contraseña" autoComplete="new-password" required /><SubmitButton pendingLabel="…">Guardar</SubmitButton></form></td>
+            <td>{item.current ? null : <form action={deleteAdminUser}><input type="hidden" name="id" value={item.user_id} /><SubmitButton className="danger-action" aria-label={`Eliminar ${item.email}`} title="Eliminar acceso"><Trash /></SubmitButton></form>}</td>
           </tr>)}</tbody>
         </table>
       </div>

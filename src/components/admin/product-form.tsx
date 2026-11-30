@@ -1,5 +1,6 @@
 import type { Product } from "@/data/products";
 import { createProduct, updateProduct } from "@/app/admin/actions";
+import { SubmitButton } from "./submit-button";
 
 type AdminProduct = Product & { databaseId?: string; active?: boolean };
 
@@ -19,6 +20,6 @@ export function ProductForm({ product }: { product?: AdminProduct }) {
     </div>
     <div className="form-checks"><label><input name="active" type="checkbox" defaultChecked={product?.active ?? true} /> Producto visible</label><label><input name="featured" type="checkbox" defaultChecked={product?.featured} /> Producto destacado</label></div>
     {product?.images.length ? <p className="image-help">Tiene {product.images.length} imagen(es). Las nuevas se agregarán a las existentes.</p> : null}
-    <div className="form-actions"><a href="/admin">Cancelar</a><button type="submit">{product ? "Guardar cambios" : "Crear producto"}</button></div>
+    <div className="form-actions"><a href="/admin">Cancelar</a><SubmitButton pendingLabel={product ? "Guardando…" : "Creando…"}>{product ? "Guardar cambios" : "Crear producto"}</SubmitButton></div>
   </form>;
 }

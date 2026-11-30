@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { PawPrint } from "@phosphor-icons/react/dist/ssr";
 import { login } from "../actions";
+import { SubmitButton } from "@/components/admin/submit-button";
 
 export default async function AdminLogin({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { error } = await searchParams;
@@ -11,6 +12,6 @@ export default async function AdminLogin({ searchParams }: { searchParams: Promi
     {error === "config" ? <div className="admin-error">Supabase aún no está configurado.</div> : null}
     <label>Correo<input name="email" type="email" autoComplete="email" required /></label>
     <label>Contraseña<input name="password" type="password" autoComplete="current-password" required /></label>
-    <button type="submit">Ingresar</button><Link href="/">← Volver a la tienda</Link>
+    <SubmitButton pendingLabel="Ingresando…">Ingresar</SubmitButton><Link href="/">← Volver a la tienda</Link>
   </form></main>;
 }

@@ -4,6 +4,7 @@ import { useRef, useState, type FormEvent } from "react";
 import { updateBankTransferSettings, updateStoreSettings } from "@/app/admin/actions";
 import type { BankTransferSettings } from "@/lib/bank-transfer";
 import type { StoreSettings } from "@/lib/store-settings";
+import { SubmitButtonView } from "./submit-button";
 
 type SaveResult = { ok: boolean; message: string };
 type Feedback = { state: "idle" | "pending" | "success" | "error"; message: string };
@@ -28,7 +29,7 @@ function SettingsForm({ action, children, buttonLabel }: { action: (data: FormDa
   }
   return <form onSubmit={submit} onChange={() => { if (feedback.state !== "idle" && feedback.state !== "pending") setFeedback(idle); }} className="product-form settings-form">
     {children}
-    <div className="form-actions"><p className={`settings-feedback ${feedback.state}`} role="status" aria-live="polite">{feedback.message}</p><button type="submit" disabled={feedback.state === "pending"}>{feedback.state === "pending" ? "Guardando…" : buttonLabel}</button></div>
+    <div className="form-actions"><p className={`settings-feedback ${feedback.state}`} role="status" aria-live="polite">{feedback.message}</p><SubmitButtonView pending={feedback.state === "pending"} pendingLabel="Guardando…">{buttonLabel}</SubmitButtonView></div>
   </form>;
 }
 
